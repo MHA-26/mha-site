@@ -249,91 +249,6 @@
       </div>
     </article>
 
-    <!-- Slide 1 -->
-    <article class="hero-slide" data-slide-index="1">
-      <div class="hero-card">
-        <!-- Left: program content -->
-        <div class="hero-left">
-          <div class="hero-program-content">
-            <h1 class="hero-title">
-              National Immunization Awareness Program
-            </h1>
-            <p class="hero-text">
-              Protecting communities through timely vaccinations, education, and accessible
-              clinics across all regions.
-            </p>
-            <button class="hero-cta" type="button">
-              Learn About This Program
-            </button>
-          </div>
-        </div>
-
-        <!-- Right: main image -->
-        <div class="hero-right">
-          <div class="hero-main-image">
-            <img
-              src="img/1.jpg"
-              alt="Health workers providing immunization services"
-              class="hero-main-img"
-            />
-          </div>
-        </div>
-
-       
-        <div class="hero-thumbs-row" aria-label="Additional images for this program">
-          <div class="hero-thumbs">
-            <button class="hero-thumb is-active" type="button" data-main-src="img/1.jpg">
-              <img src="img/1.jpg" alt="Immunization clinic overview" />
-            </button>
-            <button class="hero-thumb" type="button" data-main-src="img/2.jpg">
-              <img src="img/2.jpg" alt="Nurse administering vaccine" />
-            </button>
-          </div>
-        </div>
-      </div>
-    </article>
-
-    <!-- Slide 2 -->
-    <article class="hero-slide" data-slide-index="2">
-      <div class="hero-card">
-        <div class="hero-left">
-          <div class="hero-program-content">
-            <h1 class="hero-title">
-              Maternal and Child Health Services
-            </h1>
-            <p class="hero-text">
-              Comprehensive antenatal, delivery, and postnatal care to ensure safe motherhood
-              and healthy children in every community.
-            </p>
-            <button class="hero-cta" type="button">
-              Explore Services
-            </button>
-          </div>
-        </div>
-
-        <div class="hero-right">
-          <div class="hero-main-image">
-            <img
-              src="img/4.jpg"
-              alt="Mother and child during health check"
-              class="hero-main-img"
-            />
-          </div>
-        </div>
-
-        <div class="hero-thumbs-row" aria-label="Additional images for this program">
-          <div class="hero-thumbs">
-            <button class="hero-thumb is-active" type="button" data-main-src="img/4.jpg">
-              <img src="img/4.jpg" alt="Clinic consultation" />
-            </button>
-            <button class="hero-thumb" type="button" data-main-src="img/2.jpg">
-              <img src="img/2.jpg" alt="Midwife supporting mother" />
-            </button>
-          </div>
-        </div>
-      </div>
-    </article>
-
     <!-- Navigation arrows -->
     <button class="hero-nav hero-nav-prev" type="button" aria-label="Previous program">
       ‹
@@ -343,7 +258,7 @@
     </button>
 
     <!-- Dots -->
-    <div class="hero-dots" role="tablist" aria-label="Select program slide">
+    <div class="hero-dots" role="tablist" aria-label="Select slide">
       <button
         class="hero-dot is-active"
         type="button"
@@ -352,22 +267,6 @@
         aria-label="Go to slide 1"
         data-target-slide="0"
         data-ec-dot
-      ></button>
-      <button
-        class="hero-dot"
-        type="button"
-        role="tab"
-        aria-selected="false"
-        aria-label="Go to slide 2"
-        data-target-slide="1"
-      ></button>
-      <button
-        class="hero-dot"
-        type="button"
-        role="tab"
-        aria-selected="false"
-        aria-label="Go to slide 3"
-        data-target-slide="2"
       ></button>
     </div>
   </section>
@@ -436,10 +335,11 @@
     /*
      * National E-Counselling launch campaign — edit here, not in the layout.
      *   enabled:    false hides the strip, the launch slide, the banner and the "Your path to care" section.
-     *   LAUNCH_DATE: from this moment (UTC = Accra time) all copy switches from "pre" to "live"
-     *               and the launch-event block hides once launch day is over.
-     *   copy:       text for each element in the two states.
-     * Testing: add ?ec=pre or ?ec=live to the page address to preview either state.
+     *   LAUNCH_DATE: start of launch day (UTC = Accra time). Copy is "pre" before it, "today" during
+     *               the 24 hours of launch day, and "live" afterwards. The launch-event block hides
+     *               once launch day is over.
+     *   copy:       text for each element in the three states.
+     * Testing: add ?ec=pre, ?ec=today or ?ec=live to the page address to preview a state.
      */
     var EC_CAMPAIGN = {
       enabled: true,
@@ -450,6 +350,12 @@
           eyebrow: 'National launch \u00b7 2 December 2026',
           chip: '2 Dec',
           bannerTitle: 'National E-Counselling launches 2 December'
+        },
+        today: {
+          strip: 'Launching today: National E-Counselling. Mental health support, one call away.',
+          eyebrow: 'Launching today \u00b7 2 December 2026',
+          chip: 'Today',
+          bannerTitle: 'National E-Counselling launches today'
         },
         live: {
           strip: 'Now live: National E-Counselling. Call 0800 678 678 (toll-free, 24 hours).',
@@ -478,14 +384,21 @@
           });
           var first = slider.querySelector('.hero-slide');
           if (first) first.classList.add('is-active');
+          else slider.parentNode.removeChild(slider);
         }
         return;
       }
 
+      // A single slide needs no arrows or dots
+      if (slider && slider.querySelectorAll('.hero-slide').length < 2) {
+        Array.prototype.forEach.call(slider.querySelectorAll('.hero-nav, .hero-dots'), function (el) { el.classList.add('ec-hide'); });
+      }
+
       var launch = new Date(cfg.LAUNCH_DATE).getTime();
+      var launchDayEnd = launch + 24 * 60 * 60 * 1000;
       var now = Date.now();
-      var forced = (window.location.search.match(/[?&]ec=(pre|live)\b/) || [])[1];
-      var state = forced || (now >= launch ? 'live' : 'pre');
+      var forced = (window.location.search.match(/[?&]ec=(pre|today|live)\b/) || [])[1];
+      var state = forced || (now < launch ? 'pre' : now < launchDayEnd ? 'today' : 'live');
       var copy = cfg.copy[state];
 
       document.querySelectorAll('[data-ec-text]').forEach(function (el) {
@@ -501,9 +414,8 @@
       }
 
       // Launch-event block: shown until launch day is over
-      var eventEnd = launch + 24 * 60 * 60 * 1000;
       var eventBlock = document.getElementById('ecEvent');
-      if (eventBlock && (forced === 'live' || (!forced && now >= eventEnd))) eventBlock.classList.add('ec-hide');
+      if (eventBlock && state === 'live') eventBlock.classList.add('ec-hide');
 
       // Strip: dismissible for this browser session
       var strip = document.getElementById('ecStrip');
